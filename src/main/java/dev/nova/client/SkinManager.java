@@ -5,7 +5,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.client.util.SkinTextures;
 import net.minecraft.util.Identifier;
 
 import javax.imageio.ImageIO;
@@ -39,10 +38,9 @@ public final class SkinManager {
         Fetched(String name, BufferedImage img, boolean slim) { this.name = name; this.img = img; this.slim = slim; }
     }
 
-    public static SkinTextures override(SkinTextures o) {
-        if (!hasActive || !NovaConfig.skinEnabled) return null;
-        return Compat.skin(o, ACTIVE, NovaConfig.skinSlim);
-    }
+    public static boolean active() { return hasActive && NovaConfig.skinEnabled; }
+
+    public static boolean slim() { return NovaConfig.skinSlim; }
 
     public static boolean hasActive() { return hasActive; }
 
