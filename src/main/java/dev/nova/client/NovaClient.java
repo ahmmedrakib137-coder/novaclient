@@ -42,7 +42,7 @@ public class NovaClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register((ctx, tickCounter) -> Hud.render(ctx));
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
-            if (world.isClient && entity instanceof LivingEntity) Features.onAttack();
+            if (world.isClient() && entity instanceof LivingEntity) Features.onAttack();
             return ActionResult.PASS;
         });
         ClientReceiveMessageEvents.GAME.register((msg, overlay) -> Features.onMessage(msg.getString()));
