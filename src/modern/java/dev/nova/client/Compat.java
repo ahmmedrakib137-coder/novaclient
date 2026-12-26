@@ -2,7 +2,7 @@ package dev.nova.client;
 
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-import net.minecraft.client.util.SkinTextures;
+import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.util.Identifier;
 
 import java.lang.reflect.*;
@@ -41,7 +41,7 @@ public final class Compat {
                 types[i] = rc[i].getType();
                 args[i] = rc[i].getAccessor().invoke(o);
             }
-            args[0] = texture(args[0], types[0], id);
+            args[0] = texture(types[0], id);
             Constructor<?> c = SkinTextures.class.getDeclaredConstructor(types);
             c.setAccessible(true);
             return (SkinTextures) c.newInstance(args);
@@ -50,16 +50,17 @@ public final class Compat {
         }
     }
 
-    private static Object texture(Object original, Class<?> type, Identifier id) throws Exception {
+    private static Object texture(Class<?> type, Identifier id) throws Exception {
         if (type == Identifier.class) return id;
-        Class<?> impl = original.getClass();
-        for (Constructor<?> k : impl.getDeclaredConstructors()) {
-            Class<?>[] p = k.getParameterTypes();
-            if (p.length == 2 && p[0] == Identifier.class && p[1] == Identifier.class) { k.setAccessible(true); return k.newInstance(id, id); }
-        }
-        for (Constructor<?> k : impl.getDeclaredConstructors()) {
-            Class<?>[] p = k.getParameterTypes();
-            if (p.length == 1 && p[0] == Identifier.class) { k.setAccessible(true); return k.newInstance(id); }
+        for (Class<?> impl : type.getDeclaringClass().getDeclaredClasses()) {
+            if (impl.isInterface() || !type.isAssignableFrom(impl)) continue;
+            for (Constructor<?> k : impl.getDeclaredConstructors()) {
+                Class<?>[] p = k.getParameterTypes();
+                if (p.length == 2 && p[0] == Identifier.class && p[1] == Identifier.class) {
+                    k.setAccessible(true);
+                    return k.newInstance(id, id);
+                }
+            }
         }
         throw new IllegalStateException("unknown skin texture type");
     }
